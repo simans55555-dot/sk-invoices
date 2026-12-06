@@ -586,7 +586,8 @@ function ksText(){
 async function drawKs(){
   try{await Promise.race([Promise.all(['700 30px Cairo','400 26px Cairo','900 52px Cairo'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,3000))])}catch(e){}
   const s=meta.settings,c=ksCust(),L=ksData(),u=' '+cur(),W=1080,P=56,rh=64,hasOp=!!(L.opening||$('ksF').value);
-  const n=L.rows.length+(hasOp?1:0);const H=330+42+80+n*rh+220+(s.foot?60:0);
+  const subOf=r=>r.t==='i'?'':[r.method,r.note].filter(Boolean).join(' — ');const nSub=L.rows.filter(r=>subOf(r)).length;
+  const n=L.rows.length+(hasOp?1:0);const H=330+42+80+n*rh+nSub*30+220+(s.foot?60:0);
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
   const {T,fit,B,R,I,M,RL}=paintHead(x,W,H,P,s,'كشف حساب',$('ksF').value||$('ksT').value?(($('ksF').value||'…')+' ← '+($('ksT').value||today())):'حتى '+today());
   let y=240;T(fit('العميل: '+c.name+(c.shop?'  —  '+c.shop:''),W-2*P,'700 32px Cairo'),W-P,y,'700 32px Cairo',I);
@@ -595,9 +596,9 @@ async function drawKs(){
   const cD=W-P-20,cB=W-P-210,cDe=440,cCr=270,cBa=P+20;
   [['التاريخ',cD,'right'],['البيان',cB,'right'],['عليه',cDe,'center'],['له',cCr,'center'],['الرصيد',cBa,'left']].forEach(([t,px,al])=>T(t,px,y,'700 25px Cairo','#fff',al));
   y+=19;
-  const line=(dt,desc,d,cc,b,i)=>{if(i%2){x.fillStyle='#f3f6fd';x.fillRect(P,y,W-2*P,rh)}const yy=y+42;x.save();x.direction='ltr';T(dt,cD,yy,'400 24px Cairo',M,'right');x.restore();T(fit(desc,cB-cDe-90,'700 26px Cairo'),cB,yy,'700 26px Cairo',I);T(d,cDe,yy,'400 26px Cairo',I,'center');T(cc,cCr,yy,'400 26px Cairo','#17703f','center');T(b,cBa,yy,'700 26px Cairo',N(b)>0?R:I,'left');y+=rh;x.fillStyle=RL;x.fillRect(P,y-2,W-2*P,2)};
+  const line=(dt,desc,d,cc,b,i,sub)=>{const h=rh+(sub?30:0);if(i%2){x.fillStyle='#f3f6fd';x.fillRect(P,y,W-2*P,h)}const yy=y+42;if(sub)T(fit(sub,cB-cDe-70,'400 22px Cairo'),cB,yy+32,'400 22px Cairo',M);x.save();x.direction='ltr';T(dt,cD,yy,'400 24px Cairo',M,'right');x.restore();T(fit(desc,cB-cDe-90,'700 26px Cairo'),cB,yy,'700 26px Cairo',I);T(d,cDe,yy,'400 26px Cairo',I,'center');T(cc,cCr,yy,'400 26px Cairo','#17703f','center');T(b,cBa,yy,'700 26px Cairo',N(b)>0?R:I,'left');y+=h;x.fillStyle=RL;x.fillRect(P,y-2,W-2*P,2)};
   let i=0;if(hasOp)line($('ksF').value||'','رصيد سابق','','',F(L.opening),i++);
-  L.rows.forEach(r=>line(r.date,mvLabel(r),r.d?F(r.d):'',r.c?F(r.c):'',F(r.bal),i++));
+  L.rows.forEach(r=>line(r.date,r.t==='i'?'فاتورة رقم '+r.no:KN[r.kind||'pay'],r.d?F(r.d):'',r.c?F(r.c):'',F(r.bal),i++,subOf(r)));
   y+=70;x.strokeStyle=R;x.lineWidth=4;x.strokeRect(P,y-50,W-2*P,82);T(L.bal<0?'رصيد للعميل':'الرصيد المستحق',W-P-20,y+3,'900 38px Cairo',R);T(F(Math.abs(L.bal))+u,P+20,y+3,'900 40px Cairo',R,'left');
   if(s.foot)T(s.foot,W/2,H-80,'700 28px Cairo',B,'center');
   if(s.phone){x.save();x.direction='ltr';T('Tel: '+s.phone,W/2,H-34,'700 26px Cairo',M,'center');x.restore()}
