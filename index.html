@@ -146,6 +146,10 @@ body[data-v]:not([data-v=ed]) main{padding-bottom:40px}
         <ul class="lines" id="lines"></ul>
         <p style="font-size:13px;color:var(--mute);margin:8px 0 0">اضغط على أي صنف لتعديله.</p>
       </div>
+      <div class="card" id="retC" hidden>
+        <div class="ttl"><h2>مرتجعات الفاتورة دي</h2><span id="retT" class="due" style="color:var(--red);font-weight:700"></span></div>
+        <ul class="lines" id="retL"></ul>
+      </div>
     </div>
     <div class="side card">
       <div class="big"><span>المطلوب</span><b id="gT">0</b></div>
@@ -162,6 +166,7 @@ body[data-v]:not([data-v=ed]) main{padding-bottom:40px}
         <button class="btn fill" id="saveB">حفظ</button>
         <button class="btn" id="imgB">صورة الفاتورة</button>
         <button class="btn fill pdf" id="pdfB">فاتورة PDF</button><button class="btn" id="prB">طباعة</button><button class="btn" id="cpB">نسخ النص</button>
+        <button class="btn" id="retB" style="border-color:var(--red);color:var(--red);grid-column:1/-1" hidden>↩ عمل مرتجع على الفاتورة</button>
         <button class="btn red" id="clrB">مسح الأصناف</button>
       </div>
     </div>
@@ -235,13 +240,25 @@ body[data-v]:not([data-v=ed]) main{padding-bottom:40px}
       <div><label for="sCur">العملة</label><input id="sCur" placeholder="ج.م"></div>
     </div>
     <label for="sFt" style="margin-top:10px">جملة في آخر كل فاتورة</label><input id="sFt" placeholder="مثال: شكراً لتعاملكم معنا">
-    <p style="font-size:13px;color:var(--mute)">إصدار التطبيق: 6 ديسمبر • 4. بيتحفظ تلقائي. البيانات دي بتظهر فوق الفاتورة وفي رسالة الواتساب.</p>
+    <p style="font-size:13px;color:var(--mute)">إصدار التطبيق: 6 ديسمبر • 5 (المرتجعات). بيتحفظ تلقائي. البيانات دي بتظهر فوق الفاتورة وفي رسالة الواتساب.</p>
   </div>
   <div class="card"><div class="ttl"><h2>الأصناف المحفوظة وأسعارها</h2></div><p style="font-size:13px;color:var(--mute);margin-top:0">كل صنف بتضيفه بيتحفظ هنا بآخر سعر، وبيطلعلك وأنت بتكتب.</p><ul class="lines list" id="prods"></ul></div>
 </section>
 </main>
 <div class="bar"><a class="btn wa" id="waB2" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;line-height:28px">واتساب</a><button class="btn fill" id="saveB2">حفظ</button><button class="btn" id="pdfB2">PDF</button></div>
 <div class="toast" id="toast"><span id="tMsg"></span><button id="tUndo">تراجع</button></div>
+<div class="ov" id="rt"><div class="box">
+  <div class="ttl"><h2>مرتجع على فاتورة رقم <span id="rtNo"></span></h2><button class="x" id="rtX" aria-label="إغلاق">×</button></div>
+  <p class="hint" id="rtCu"></p>
+  <table class="tbl"><thead><tr><th>الصنف</th><th>المتاح</th><th style="width:7.5em">الكمية الراجعة</th></tr></thead><tbody id="rtR"></tbody></table>
+  <div class="grid" style="margin-top:12px">
+    <div><label for="rtD">تاريخ المرتجع</label><input id="rtD" type="date"></div>
+    <div><label for="rtS">السبب</label><select id="rtS" class="sel"><option>بضاعة تالفة</option><option>منتهية الصلاحية</option><option>غلط في الطلب</option><option>زيادة عن حاجة العميل</option><option>عيب في الصنف</option><option>أخرى</option></select></div>
+  </div>
+  <label for="rtN" style="margin-top:8px">ملاحظات</label><input id="rtN" placeholder="اختياري">
+  <div class="row rem" style="margin-top:10px"><span>قيمة المرتجع</span><span id="rtTot">0</span></div>
+  <button class="btn fill" id="rtSave" style="width:100%;margin-top:8px">حفظ المرتجع</button>
+</div></div>
 <div class="ov" id="ov"><div class="box"><div class="ttl"><h2>صورة الفاتورة</h2><button class="x" id="ovX" aria-label="إغلاق">×</button></div><img id="ovI" alt="صورة الفاتورة"><p>دوس "مشاركة الصورة" وابعتها في واتساب على طول.</p><button class="btn fill" id="dlB" style="width:100%">مشاركة / حفظ الصورة</button></div></div>
 <datalist id="prodL"></datalist><datalist id="custL"></datalist>
 <script>
@@ -275,6 +292,7 @@ function render(nw){
   const c=calc(inv);$('sT').textContent=F(c.sub)+' '+cur();$('gT').textContent=F(c.grand)+' '+cur();$('rT').textContent=F(c.rem)+' '+cur();
   $('rT').style.color=c.rem>0?'var(--red)':'var(--ok)';
   const h=waLink();$('waB').href=h;$('waB2').href=h;
+  if(typeof renderRet==='function')renderRet();
   local();
 }
 function readHead(){inv.customer=$('cust').value.trim();inv.phone=$('cph').value.trim();inv.addr=$('cad').value.trim();inv.cshop=$('csh').value.trim();inv.date=$('dt').value||today();inv.no=$('no').value.trim();inv.disc=$('disc').value;inv.prev=$('prev').value;inv.paid=$('paid').value;inv.note=$('note').value}
@@ -296,7 +314,7 @@ function ledger(name,skip,from,to){
   if(to){bal=rows.length?rows[rows.length-1].bal:opening}
   return{opening,rows,bal};
 }
-const KN={pay:'دفعة',disc:'إشعار خصم',add:'إشعار إضافة'};
+const KN={pay:'دفعة',disc:'إشعار خصم',add:'إشعار إضافة',ret:'مرتجع'};
 function mvLabel(x){if(x.t==='i')return 'فاتورة رقم '+x.no;return KN[x.kind||'pay']+[x.method,x.note].filter(Boolean).map(v=>' — '+v).join('')}
 function lastRem(name,skip){return ledger(name,skip).bal}
 function pickCust(c){$('cust').value=c.name;$('cph').value=c.phone||'';$('cad').value=c.addr||'';$('csh').value=c.shop||'';const r=lastRem(c.name,inv.id);if(!inv.id&&!$('prev').value&&r)$('prev').value=r;readHead();render();if(r>0&&!inv.id)toast('اتملى الحساب السابق من آخر فاتورة: '+F(r))}
@@ -449,7 +467,7 @@ $('xlB').onclick=async()=>{
   toast('بيتعمل ملف Excel…');
   try{await lib(XLSX_U)}catch(e){toast('مقدرتش أحمل أداة Excel، جرب تاني');return}
   const L=await allInvs(),A=[],B=[];
-  L.forEach(v=>{const c=calc(v);A.push({'رقم الفاتورة':v.no,'التاريخ':v.date,'العميل':v.customer,'المحل':v.cshop||'','موبايل':v.phone,'العنوان':v.addr||'','عدد الأصناف':v.lines.length,'إجمالي الأصناف':c.sub,'خصم':N(v.disc),'حساب سابق':N(v.prev),'المطلوب':c.grand,'المدفوع':N(v.paid),'الباقي':c.rem,'ملاحظة':v.note||''});
+  L.forEach(v=>{const c=calc(v);A.push({'رقم الفاتورة':v.no,'التاريخ':v.date,'العميل':v.customer,'المحل':v.cshop||'','موبايل':v.phone,'العنوان':v.addr||'','عدد الأصناف':v.lines.length,'إجمالي الأصناف':c.sub,'خصم':N(v.disc),'حساب سابق':N(v.prev),'المطلوب':c.grand,'المدفوع':N(v.paid),'المرتجعات':invRets(v.id).reduce((a,r)=>a+N(r.amount),0),'الباقي':c.rem,'ملاحظة':v.note||''});
     v.lines.forEach(l=>B.push({'رقم الفاتورة':v.no,'التاريخ':v.date,'العميل':v.customer,'الصنف':l.n,'الكمية':N(l.q),'السعر':N(l.p),'الإجمالي':N(l.q)*N(l.p)}))});
   const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
   const s1=XLSX.utils.json_to_sheet(A),s2=XLSX.utils.json_to_sheet(B);s1['!cols']=[8,12,22,20,14,20,10,14,10,12,14,12,12,24].map(w=>({wch:w}));s2['!cols']=[10,12,22,26,10,10,12].map(w=>({wch:w}));
@@ -506,6 +524,37 @@ $('cuXl').onclick=async()=>{
   const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};const sh=XLSX.utils.json_to_sheet(A);sh['!cols']=[22,22,14,26,10,14].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,sh,'العملاء');
   const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});const mt='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
   if(await saveFile('سجل العملاء '+today()+'.xlsx',new Blob([buf],{type:mt}),mt))toast('اتنزل سجل العملاء');
+};
+// returns
+function invRets(id){return(meta.payments||[]).filter(p=>p.kind==='ret'&&p.invId===id)}
+function retQty(id,n){let q=0;invRets(id).forEach(r=>(r.items||[]).forEach(it=>{if(it.n===n)q+=N(it.q)}));return q}
+function renderRet(){
+  const saved=!!(inv.id&&meta.index.find(e=>e.id===inv.id));$('retB').hidden=!saved||!inv.lines.length;
+  const R=saved?invRets(inv.id):[];$('retC').hidden=!R.length;if(!R.length)return;
+  $('retT').textContent='إجمالي: '+F(R.reduce((a,r)=>a+N(r.amount),0))+' '+cur();
+  $('retL').innerHTML=R.map(r=>`<li style="grid-template-columns:minmax(0,1fr) auto auto auto;cursor:default"><span><span class="n">${esc((r.items||[]).map(it=>it.n+' × '+F(N(it.q))).join('، '))}</span><br><span class="d">${esc(r.date)} • ${esc(r.reason||'')}${r.notes?' • '+esc(r.notes):''}</span></span><span class="t" style="color:var(--red)">- ${esc(F(N(r.amount)))}</span><a class="btn wa" style="min-height:38px;padding:4px 10px;font-size:14px;text-decoration:none" target="_blank" rel="noopener" href="${esc(retWa(r))}">واتساب</a><button class="x" data-rd="${esc(r.id)}" aria-label="حذف المرتجع">×</button></li>`).join('');
+}
+function retWa(r){const s=meta.settings,u=' '+cur(),o=[];if(s.shop)o.push('*'+s.shop+'*');o.push('*إشعار مرتجع* على فاتورة رقم '+r.invNo+' | '+r.date);if(r.customer)o.push('العميل: '+r.customer);o.push('------------------');
+  (r.items||[]).forEach((it,i)=>o.push((i+1)+') '+it.n+': '+F(N(it.q))+' × '+F(N(it.p))+' = '+F(N(it.q)*N(it.p))+u));o.push('------------------');o.push('*قيمة المرتجع: '+F(N(r.amount))+u+'*');o.push('السبب: '+r.reason+(r.notes?' ('+r.notes+')':''));
+  const b=ledger(r.customer).bal;o.push('رصيدكم بعد المرتجع: '+F(b)+u);if(s.phone)o.push('للتواصل: '+s.phone);
+  const c=meta.customers.find(c=>c.name===r.customer);return 'https://wa.me/'+waNum(c&&c.phone||inv.phone)+'?text='+encodeURIComponent(o.join('\n'))}
+$('retL').onclick=e=>{const d=e.target.closest('[data-rd]');if(!d)return;const i=meta.payments.findIndex(p=>p.id===d.dataset.rd),old=meta.payments.splice(i,1)[0];saveMeta();render();toast('اتحذف المرتجع',()=>{meta.payments.splice(i,0,old);saveMeta();render()})};
+function rtCalc(){let t=0;document.querySelectorAll('#rtR input').forEach(inp=>{const l=inv.lines[+inp.dataset.i];let q=N(inp.value);const mx=N(inp.dataset.mx);if(q>mx){q=mx;inp.value=mx}t+=q*N(l.p)});$('rtTot').textContent=F(t)+' '+cur();return t}
+$('retB').onclick=()=>{
+  $('rtNo').textContent=inv.no;$('rtCu').textContent=(inv.customer?'العميل: '+inv.customer+' • ':'')+'اكتب الكمية اللي راجعة من كل صنف، وسيب الباقي فاضي.';
+  $('rtR').innerHTML=inv.lines.map((l,i)=>{const mx=Math.max(0,N(l.q)-retQty(inv.id,l.n));return `<tr><td><b>${esc(l.n)}</b><br><span class="d" style="color:var(--mute);font-size:13px">${esc(F(N(l.p)))} للوحدة</span></td><td class="r">${esc(F(mx))}</td><td><input class="num" data-i="${i}" data-mx="${mx}" inputmode="decimal" placeholder="0" ${mx?'':'disabled'} style="margin:0"></td></tr>`}).join('');
+  $('rtD').value=today();$('rtN').value='';$('rtS').selectedIndex=0;rtCalc();$('rt').style.display='block';
+};
+$('rtR').addEventListener('input',rtCalc);
+$('rtX').onclick=()=>$('rt').style.display='none';
+$('rt').onclick=e=>{if(e.target===$('rt'))$('rt').style.display='none'};
+$('rtSave').onclick=()=>{
+  const items=[];document.querySelectorAll('#rtR input').forEach(inp=>{const q=N(inp.value);if(q>0){const l=inv.lines[+inp.dataset.i];items.push({n:l.n,q,p:N(l.p)})}});
+  if(!items.length){toast('اكتب كمية صنف واحد على الأقل');return}
+  const amount=items.reduce((a,it)=>a+it.q*it.p,0),reason=$('rtS').value,notes=$('rtN').value.trim();
+  const sum=items.map(it=>it.n+' × '+F(it.q)).join('، ');
+  meta.payments.push({id:'ret-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),kind:'ret',invId:inv.id,invNo:inv.no,customer:inv.customer,date:$('rtD').value||today(),amount,items,reason,notes,method:'فاتورة '+inv.no,note:sum+' — '+reason+(notes?' ('+notes+')':'')});
+  saveMeta();$('rt').style.display='none';render();renderCu();toast('اتسجل مرتجع بقيمة '+F(amount)+' '+cur()+' ونزل من حساب العميل');
 };
 // customers report
 function repData(){const L=meta.customers.map(c=>{const l=ledger(c.name);const last=l.rows.length?l.rows[l.rows.length-1].date:'';return{c,bal:l.bal,last}});
