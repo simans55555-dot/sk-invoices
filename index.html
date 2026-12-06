@@ -135,7 +135,7 @@ body[data-v]:not([data-v=ed]) main{padding-bottom:40px}
       </div>
       <div class="card">
         <div class="add">
-          <div class="pn"><label for="pn">المنتج</label><input id="pn" list="prodL" autocomplete="off" placeholder="اكتب اسم الصنف"></div>
+          <div class="pn"><label for="pn">المنتج</label><input id="pn" list="prodL" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="اكتب اسم الصنف"></div>
           <div><label for="pq">الكمية</label><input id="pq" class="num" inputmode="decimal" placeholder="1"></div>
           <div><label for="pp">سعر الوحدة</label><input id="pp" class="num" inputmode="decimal" placeholder="0"></div>
           <button class="btn fill" id="addB">أضف</button>
@@ -235,7 +235,7 @@ body[data-v]:not([data-v=ed]) main{padding-bottom:40px}
       <div><label for="sCur">العملة</label><input id="sCur" placeholder="ج.م"></div>
     </div>
     <label for="sFt" style="margin-top:10px">جملة في آخر كل فاتورة</label><input id="sFt" placeholder="مثال: شكراً لتعاملكم معنا">
-    <p style="font-size:13px;color:var(--mute)">إصدار التطبيق: 6 ديسمبر • 3 (رصيد سابق وإشعارات). بيتحفظ تلقائي. البيانات دي بتظهر فوق الفاتورة وفي رسالة الواتساب.</p>
+    <p style="font-size:13px;color:var(--mute)">إصدار التطبيق: 6 ديسمبر • 4. بيتحفظ تلقائي. البيانات دي بتظهر فوق الفاتورة وفي رسالة الواتساب.</p>
   </div>
   <div class="card"><div class="ttl"><h2>الأصناف المحفوظة وأسعارها</h2></div><p style="font-size:13px;color:var(--mute);margin-top:0">كل صنف بتضيفه بيتحفظ هنا بآخر سعر، وبيطلعلك وأنت بتكتب.</p><ul class="lines list" id="prods"></ul></div>
 </section>
@@ -306,7 +306,8 @@ function addLine(){
   const n=$('pn').value.trim();if(!n){$('pn').focus();return}
   const q=$('pq').value.trim()||'1',p=$('pp').value.trim()||'0';
   if(editIdx>=0){inv.lines[editIdx]={n,q,p};editIdx=-1;$('addB').textContent='أضف'}else inv.lines.push({n,q,p});
-  rememberProd(n,p);clearAdd();render(true);$('pn').focus();
+  rememberProd(n,p);const ae=document.activeElement;if(ae&&ae.blur)ae.blur();clearAdd();render(true);
+  setTimeout(()=>{clearAdd();$('pn').focus()},80);toast('اتضاف: '+n+' ✓');
 }
 $('addB').onclick=addLine;
 ['pn','pq','pp'].forEach(k=>$(k).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(k==='pn')$('pq').focus();else if(k==='pq')$('pp').focus();else addLine()}}));
