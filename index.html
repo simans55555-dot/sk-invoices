@@ -102,6 +102,8 @@ body[data-v]:not([data-v=ed]) main{padding-bottom:40px}
 .tbl tr.op td{color:var(--mute);font-style:italic}
 .tbl a.lk{color:var(--blue);font-weight:700;cursor:pointer;text-decoration:underline}
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.seg button{flex:1 1 30%;font-size:14px;line-height:1.2;min-height:44px;border:1.5px solid var(--blue);background:var(--paper);color:var(--blue);border-radius:10px;font-weight:700;cursor:pointer;padding:6px 8px}.seg button.on{background:var(--blue);color:var(--paper)}
+.opb{margin-top:12px;padding:12px;border:1.5px dashed var(--blue);border-radius:12px;background:var(--blue2)}
+.rbtn{min-height:36px;padding:2px 10px;font-size:13px;border-radius:8px;border:1.5px solid var(--blue);background:var(--paper);color:var(--blue);font-weight:700;cursor:pointer;white-space:nowrap}.rbtn.del{border-color:var(--red);color:var(--red)}
 .hint{font-size:13px;color:var(--mute);margin:4px 0 10px}
 .ksh{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1.5px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:13px;font-weight:600}.stack td:empty{display:none}.stack td.r{text-align:start}.tbl .ac{padding-inline-start:0}.tbl td.ac::before{content:none}}
@@ -205,9 +207,10 @@ body[data-v]:not([data-v=ed]) main{padding-bottom:40px}
     <div class="ttl"><button class="btn" id="ksBack">→ رجوع للعملاء</button><span></span></div>
     <div class="ksh"><div><h2 id="ksN" style="margin:0;font-size:24px"></h2><div id="ksD" class="d" style="color:var(--mute)"></div></div>
     <div class="big" style="margin:0;min-width:180px"><span id="ksL">الرصيد المستحق</span><b id="ksB">0</b></div></div>
+    <div class="opb"><label for="ksOp">رصيد سابق على العميل (من قبل التطبيق)</label><div style="display:flex;gap:8px"><input id="ksOp" class="num" inputmode="decimal" placeholder="0" style="flex:1"><button class="btn fill" id="ksOpB">حفظ الرصيد</button></div></div>
     <div class="grid" style="margin-top:12px"><div><label for="ksF">من تاريخ</label><input id="ksF" type="date"></div><div><label for="ksT">إلى تاريخ</label><input id="ksT" type="date"></div></div>
   </div>
-  <div class="card"><div class="ttl"><h2>تسجيل حركة على حساب العميل</h2></div>
+  <div class="card" id="pyCard"><div class="ttl"><h2 id="pyTtl">تسجيل حركة على حساب العميل</h2></div>
     <div class="seg" id="pyK" role="tablist"><button data-k="pay" class="on">دفعة من العميل</button><button data-k="disc">إشعار خصم</button><button data-k="add">إشعار إضافة</button></div>
     <p id="pyH" class="hint">المبلغ اللي العميل دفعه بينزل من حسابه.</p>
     <div class="grid">
@@ -217,6 +220,7 @@ body[data-v]:not([data-v=ed]) main{padding-bottom:40px}
       <div><label for="pyN" id="pyNL">ملاحظة</label><input id="pyN" placeholder="اختياري"></div>
     </div>
     <button class="btn fill" id="pyB" style="width:100%;margin-top:12px">سجل الدفعة</button>
+    <button class="btn" id="pyC" style="width:100%;margin-top:8px" hidden>إلغاء التعديل</button>
   </div>
   <div class="card"><div class="ttl"><h2>كشف الحساب</h2></div>
     <div class="tw"><table class="tbl stack" id="ksTb"><thead><tr><th>التاريخ</th><th>البيان</th><th>عليه</th><th>له</th><th>الرصيد</th><th></th></tr></thead><tbody id="ksR"></tbody></table></div>
@@ -240,7 +244,7 @@ body[data-v]:not([data-v=ed]) main{padding-bottom:40px}
       <div><label for="sCur">العملة</label><input id="sCur" placeholder="ج.م"></div>
     </div>
     <label for="sFt" style="margin-top:10px">جملة في آخر كل فاتورة</label><input id="sFt" placeholder="مثال: شكراً لتعاملكم معنا">
-    <p style="font-size:13px;color:var(--mute)">إصدار التطبيق: 6 ديسمبر • 5 (المرتجعات). بيتحفظ تلقائي. البيانات دي بتظهر فوق الفاتورة وفي رسالة الواتساب.</p>
+    <p style="font-size:13px;color:var(--mute)">إصدار التطبيق: 7 ديسمبر • 6 (تعديل الحركات). بيتحفظ تلقائي. البيانات دي بتظهر فوق الفاتورة وفي رسالة الواتساب.</p>
   </div>
   <div class="card"><div class="ttl"><h2>الأصناف المحفوظة وأسعارها</h2></div><p style="font-size:13px;color:var(--mute);margin-top:0">كل صنف بتضيفه بيتحفظ هنا بآخر سعر، وبيطلعلك وأنت بتكتب.</p><ul class="lines list" id="prods"></ul></div>
 </section>
@@ -596,13 +600,14 @@ $('rpPdf').onclick=()=>repPdf(false);$('rpPr').onclick=()=>repPdf(true);
 let ksName='';
 function ksCust(){return meta.customers.find(c=>c.name===ksName)||{name:ksName}}
 function ksData(){return ledger(ksName,null,$('ksF').value||'',$('ksT').value||'')}
-function openKs(n){ksName=n;$('ksF').value='';$('ksT').value='';$('pyD').value=today();$('pyA').value='';$('pyN').value='';setKind('pay');show('ks');renderKs()}
+function openKs(n){ksName=n;$('ksF').value='';$('ksT').value='';$('pyD').value=today();$('pyA').value='';$('pyN').value='';pyKind='pay';pyReset();show('ks');renderKs()}
 function renderKs(){
   const c=ksCust(),L=ksData(),u=' '+cur();
   $('ksN').textContent=c.name+(c.shop?' — '+c.shop:'');$('ksD').textContent=[c.phone,c.addr].filter(Boolean).join(' · ');
   $('ksB').textContent=F(Math.abs(L.bal))+u;$('ksL').textContent=L.bal<0?'رصيد للعميل':'الرصيد المستحق';
-  const op=`<tr class="op"><td>${esc($('ksF').value||'')}</td><td>رصيد سابق</td><td class="r"></td><td class="r"></td><td class="r">${esc(F(L.opening))}</td><td></td></tr>`;
-  $('ksR').innerHTML=(L.opening||$('ksF').value?op:'')+(L.rows.length?L.rows.map(x=>`<tr><td style="white-space:nowrap">${esc(x.date)}</td><td>${x.t==='i'?`<a class="lk" data-oi="${esc(x.id)}">فاتورة رقم ${esc(x.no)}</a>`:esc(mvLabel(x))}</td><td class="r">${x.d?esc(F(x.d)):''}</td><td class="r">${x.c?esc(F(x.c)):''}</td><td class="r ${x.bal>0?'due':''}">${esc(F(x.bal))}</td><td>${x.t==='p'?`<button class="x" data-pd="${esc(x.id)}" aria-label="حذف الحركة">×</button>`:''}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">مفيش حركات للعميل ده في الفترة دي</td></tr>');
+  const op=`<tr class="op"><td>${esc($('ksF').value||'')}</td><td>رصيد سابق</td><td class="r"></td><td class="r"></td><td class="r">${esc(F(L.opening))}</td><td class="ac">${$('ksF').value?'':'<button class="rbtn" data-op="1">تعديل</button>'}</td></tr>`;
+  const cu0=ksCust();if(document.activeElement!==$('ksOp'))$('ksOp').value=cu0.open!==undefined&&String(cu0.open).trim()!==''?cu0.open:'';
+  $('ksR').innerHTML=(L.opening||$('ksF').value?op:'')+(L.rows.length?L.rows.map(x=>`<tr><td style="white-space:nowrap">${esc(x.date)}</td><td>${x.t==='i'?`<a class="lk" data-oi="${esc(x.id)}">فاتورة رقم ${esc(x.no)}</a>`:esc(mvLabel(x))}</td><td class="r">${x.d?esc(F(x.d)):''}</td><td class="r">${x.c?esc(F(x.c)):''}</td><td class="r ${x.bal>0?'due':''}">${esc(F(x.bal))}</td><td class="ac">${x.t==='p'?(x.kind==='ret'?'':`<button class="rbtn" data-pe="${esc(x.id)}">تعديل</button> `)+`<button class="rbtn del" data-pd="${esc(x.id)}">حذف</button>`:''}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">مفيش حركات للعميل ده في الفترة دي</td></tr>');
   $('ksWa').href='https://wa.me/'+waNum(c.phone)+'?text='+encodeURIComponent(ksText());
 }
 ['ksF','ksT'].forEach(k=>$(k).addEventListener('change',renderKs));
@@ -611,12 +616,22 @@ let pyKind='pay';
 const KH={pay:['المبلغ اللي العميل دفعه بينزل من حسابه.','ملاحظة','اختياري','سجل الدفعة'],disc:['إشعار خصم بينزل المبلغ من حساب العميل (مرتجع، خصم، تسوية…).','سبب الإشعار','مثال: مرتجع بضاعة تالفة','سجل إشعار الخصم'],add:['إشعار إضافة بيزود المبلغ على حساب العميل.','سبب الإشعار','مثال: مصاريف نقل','سجل إشعار الإضافة']};
 function setKind(k){pyKind=k;document.querySelectorAll('#pyK button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));const h=KH[k];$('pyH').textContent=h[0];$('pyNL').textContent=h[1];$('pyN').placeholder=h[2];$('pyB').textContent=h[3];$('pyMW').hidden=k!=='pay'}
 $('pyK').onclick=e=>{const b=e.target.closest('[data-k]');if(b)setKind(b.dataset.k)};
+let pyEdit=null;
+function pyReset(){pyEdit=null;$('pyA').value='';$('pyN').value='';$('pyD').value=today();$('pyC').hidden=true;$('pyTtl').textContent='تسجيل حركة على حساب العميل';$('pyCard').style.outline='';setKind(pyKind)}
 $('pyB').onclick=()=>{const a=N($('pyA').value);if(!a){$('pyA').focus();return}
   const why=$('pyN').value.trim();if(pyKind!=='pay'&&!why){$('pyN').focus();toast('اكتب سبب الإشعار');return}
-  meta.payments.push({id:'pay-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),kind:pyKind,customer:ksName,date:$('pyD').value||today(),amount:a,method:pyKind==='pay'?$('pyM').value:'',note:why});
-  $('pyA').value='';$('pyN').value='';saveMeta();renderKs();renderCu();toast('اتسجل '+KN[pyKind]+' بمبلغ '+F(a)+' '+cur())};
+  const o={kind:pyKind,customer:ksName,date:$('pyD').value||today(),amount:a,method:pyKind==='pay'?$('pyM').value:'',note:why};
+  if(pyEdit){const i=meta.payments.findIndex(p=>p.id===pyEdit);if(i>=0){const old=meta.payments[i];meta.payments[i]=Object.assign({},old,o);saveMeta();pyReset();renderKs();renderCu();toast('اتعدلت الحركة',()=>{meta.payments[i]=old;saveMeta();renderKs();renderCu()});return}}
+  meta.payments.push(Object.assign({id:'pay-'+Date.now()+'-'+Math.random().toString(36).slice(2,7)},o));
+  pyReset();saveMeta();renderKs();renderCu();toast('اتسجل '+KN[pyKind]+' بمبلغ '+F(a)+' '+cur())};
+$('pyC').onclick=pyReset;
+function pyLoad(id){const p=meta.payments.find(p=>p.id===id);if(!p)return;pyEdit=id;setKind(p.kind||'pay');$('pyA').value=p.amount;$('pyD').value=p.date;$('pyN').value=p.note||'';if((p.kind||'pay')==='pay'&&p.method)$('pyM').value=p.method;
+  $('pyB').textContent='حفظ التعديل';$('pyC').hidden=false;$('pyTtl').textContent='تعديل '+KN[p.kind||'pay'];$('pyCard').style.outline='3px solid var(--blue)';$('pyCard').scrollIntoView({behavior:'smooth',block:'start'});$('pyA').focus()}
+$('ksOpB').onclick=()=>{const v=$('ksOp').value.trim();let c=meta.customers.find(c=>c.name===ksName);if(!c){c={name:ksName};meta.customers.push(c)}const old=c.open;c.open=v;saveMeta();lists();renderKs();renderCu();toast('اتحفظ الرصيد السابق: '+F(N(v))+' '+cur(),()=>{c.open=old;saveMeta();lists();renderKs()})};
 $('ksR').onclick=async e=>{
-  const pd=e.target.closest('[data-pd]');if(pd){const i=meta.payments.findIndex(p=>p.id===pd.dataset.pd),old=meta.payments.splice(i,1)[0];saveMeta();renderKs();toast('اتحذفت الحركة',()=>{meta.payments.splice(i,0,old);saveMeta();renderKs()});return}
+  const pe=e.target.closest('[data-pe]');if(pe){pyLoad(pe.dataset.pe);return}
+  if(e.target.closest('[data-op]')){$('ksOp').focus();$('ksOp').select();return}
+  const pd=e.target.closest('[data-pd]');if(pd){if(pyEdit===pd.dataset.pd)pyReset();const i=meta.payments.findIndex(p=>p.id===pd.dataset.pd),old=meta.payments.splice(i,1)[0];saveMeta();renderKs();renderCu();toast('اتحذفت الحركة',()=>{meta.payments.splice(i,0,old);saveMeta();renderKs()});return}
   const oi=e.target.closest('[data-oi]');if(oi)openInv(oi.dataset.oi);
 };
 function ksText(){
