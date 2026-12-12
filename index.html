@@ -244,7 +244,7 @@ body[data-v]:not([data-v=ed]) main{padding-bottom:40px}
       <div><label for="sCur">العملة</label><input id="sCur" placeholder="ج.م"></div>
     </div>
     <label for="sFt" style="margin-top:10px">جملة في آخر كل فاتورة</label><input id="sFt" placeholder="مثال: شكراً لتعاملكم معنا">
-    <p style="font-size:13px;color:var(--mute)">إصدار التطبيق: 12 ديسمبر • 7 (إرسال الكشف بعد الدفعة). بيتحفظ تلقائي. البيانات دي بتظهر فوق الفاتورة وفي رسالة الواتساب.</p>
+    <p style="font-size:13px;color:var(--mute)">إصدار التطبيق: 12 ديسمبر • 8 (الحساب السابق بيتغير مع العميل). بيتحفظ تلقائي. البيانات دي بتظهر فوق الفاتورة وفي رسالة الواتساب.</p>
   </div>
   <div class="card"><div class="ttl"><h2>الأصناف المحفوظة وأسعارها</h2></div><p style="font-size:13px;color:var(--mute);margin-top:0">كل صنف بتضيفه بيتحفظ هنا بآخر سعر، وبيطلعلك وأنت بتكتب.</p><ul class="lines list" id="prods"></ul></div>
 </section>
@@ -295,7 +295,7 @@ let wq=Promise.resolve();
 function dSet(k,v){if(!db)return;wq=wq.then(()=>db.doc(dpath(k)).set(JSON.parse(JSON.stringify(v)))).then(()=>sync('محفوظ أونلاين ✓')).catch(()=>sync('محفوظ على الجهاز ده بس'))}
 function sync(t){$('sync').textContent=t}
 function calc(i){const sub=i.lines.reduce((a,l)=>a+N(l.q)*N(l.p),0);const tot=sub-N(i.disc);const grand=tot+N(i.prev);return{sub,tot,grand,rem:grand-N(i.paid)}}
-function fillForm(){$('cust').value=inv.customer;if(typeof syncSel==='function')syncSel();$('cph').value=inv.phone;$('cad').value=inv.addr||'';$('csh').value=inv.cshop||'';$('dt').value=inv.date;$('no').value=inv.no;$('disc').value=inv.disc;$('prev').value=inv.prev;$('paid').value=inv.paid;$('note').value=inv.note;editIdx=-1;$('addB').textContent='أضف';clearAdd();render()}
+function fillForm(){$('cust').value=inv.customer;if(typeof syncSel==='function')syncSel();$('cph').value=inv.phone;$('cad').value=inv.addr||'';$('csh').value=inv.cshop||'';$('dt').value=inv.date;$('no').value=inv.no;$('disc').value=inv.disc;$('prev').value=inv.prev;prevFor=inv.customer||'';$('paid').value=inv.paid;$('note').value=inv.note;editIdx=-1;$('addB').textContent='أضف';clearAdd();render()}
 function clearAdd(){$('pn').value='';$('pq').value='';$('pp').value=''}
 function render(nw){
   const L=inv.lines;
@@ -311,7 +311,7 @@ function readHead(){inv.customer=$('cust').value.trim();inv.phone=$('cph').value
 $('cust').addEventListener('input',syncSel);
 ['cust','csh','cph','cad','dt','no','disc','prev','paid','note'].forEach(k=>$(k).addEventListener('input',()=>{readHead();render()}));
 function syncSel(){const i=meta.customers.findIndex(c=>c.name===$('cust').value.trim());$('cusSel').value=i>=0?String(i):''}
-$('cusSel').addEventListener('change',()=>{const v=$('cusSel').value;if(v==='')return;const c=meta.customers[+v];if(c){$('prev').value=inv.id?$('prev').value:'';pickCust(c)}});
+$('cusSel').addEventListener('change',()=>{const v=$('cusSel').value;if(v==='')return;const c=meta.customers[+v];if(c)pickCust(c)});
 function idxE(v){const c=calc(v);return{id:v.id,no:v.no,date:v.date,customer:v.customer,grand:c.grand,rem:c.rem,tot:c.tot,paid:N(v.paid),prev:N(v.prev)}}
 function fixIdx(){let ch=0;meta.index.forEach((e,i)=>{if(e.tot===undefined&&invs[e.id]){meta.index[i]=idxE(invs[e.id]);ch=1}});if(!meta.payments)meta.payments=[];return ch}
 function ledger(name,skip,from,to){
@@ -329,8 +329,12 @@ function ledger(name,skip,from,to){
 const KN={pay:'دفعة',disc:'إشعار خصم',add:'إشعار إضافة',ret:'مرتجع'};
 function mvLabel(x){if(x.t==='i')return 'فاتورة رقم '+x.no;return KN[x.kind||'pay']+[x.method,x.note].filter(Boolean).map(v=>' — '+v).join('')}
 function lastRem(name,skip){return ledger(name,skip).bal}
-function pickCust(c){$('cust').value=c.name;$('cph').value=c.phone||'';$('cad').value=c.addr||'';$('csh').value=c.shop||'';const r=lastRem(c.name,inv.id);if(!inv.id&&!$('prev').value&&r)$('prev').value=r;readHead();render();if(r>0&&!inv.id)toast('اتملى الحساب السابق من آخر فاتورة: '+F(r))}
-$('cust').addEventListener('change',()=>{const c=meta.customers.find(c=>c.name===$('cust').value.trim());if(c)pickCust(c)});
+// prevFor: the customer whose balance is in "حساب سابق" now. Changing the customer refreshes it.
+let prevFor='';
+function pickCust(c){$('cust').value=c.name;$('cph').value=c.phone||'';$('cad').value=c.addr||'';$('csh').value=c.shop||'';const r=lastRem(c.name,inv.id);const ch=c.name!==prevFor;
+  if(ch||!$('prev').value)$('prev').value=r?String(Math.round(r*100)/100):'';prevFor=c.name;readHead();render();
+  if(ch||r)toast(r>0?'الحساب السابق من آخر فاتورة: '+F(r):r<0?'العميل ليه رصيد: '+F(-r):'العميل ده مفيش عليه حساب سابق')}
+$('cust').addEventListener('change',()=>{const n=$('cust').value.trim(),c=meta.customers.find(c=>c.name===n);if(c)pickCust(c);else if(n&&n!==prevFor&&prevFor){$('prev').value='';prevFor=n;readHead();render()}});
 $('pn').addEventListener('change',()=>{const p=meta.products.find(p=>p.name===$('pn').value.trim());if(p&&!$('pp').value)$('pp').value=p.price;if(!$('pq').value)$('pq').focus()});
 function addLine(){
   const n=$('pn').value.trim();if(!n){$('pn').focus();return}
