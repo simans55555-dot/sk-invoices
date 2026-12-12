@@ -244,7 +244,7 @@ body[data-v]:not([data-v=ed]) main{padding-bottom:40px}
       <div><label for="sCur">العملة</label><input id="sCur" placeholder="ج.م"></div>
     </div>
     <label for="sFt" style="margin-top:10px">جملة في آخر كل فاتورة</label><input id="sFt" placeholder="مثال: شكراً لتعاملكم معنا">
-    <p style="font-size:13px;color:var(--mute)">إصدار التطبيق: 12 ديسمبر • 9 (الكشف يفتح شات العميل على طول). بيتحفظ تلقائي. البيانات دي بتظهر فوق الفاتورة وفي رسالة الواتساب.</p>
+    <p style="font-size:13px;color:var(--mute)">إصدار التطبيق: 12 ديسمبر • 10 (الكشف يتبعت والملف متحمل). بيتحفظ تلقائي. البيانات دي بتظهر فوق الفاتورة وفي رسالة الواتساب.</p>
   </div>
   <div class="card"><div class="ttl"><h2>الأصناف المحفوظة وأسعارها</h2></div><p style="font-size:13px;color:var(--mute);margin-top:0">كل صنف بتضيفه بيتحفظ هنا بآخر سعر، وبيطلعلك وأنت بتكتب.</p><ul class="lines list" id="prods"></ul></div>
 </section>
@@ -268,9 +268,9 @@ body[data-v]:not([data-v=ed]) main{padding-bottom:40px}
   <p id="skoT" style="font-size:16px;color:var(--ink);font-weight:700"></p>
   <p style="margin:6px 0 8px">تبعته إزاي؟</p>
   <div class="acts" style="grid-template-columns:1fr 1fr;margin-top:0"><button class="btn fill" id="skoImg">صورة</button><button class="btn fill" id="skoPdf">PDF</button></div>
-  <p id="skoH">بعد ما تدوس، شات العميل هيفتح في واتساب على طول.<br><b>صورة:</b> الكشف بيتنسخ، دوس مطول في خانة الكتابة واختار "لصق".<br><b>PDF:</b> الملف بيتنزل على الموبايل، دوس على المشبك 📎 واختار "مستند" وهتلاقيه أول واحد.</p>
+  <p id="skoH">بعد ما تدوس، اختار واتساب والعميل والملف هيكون متحمل جاهز. العملاء اللي كلمتهم قريب بيظهروا فوق في القايمة على طول.</p>
   <a class="btn wa" id="skoWa" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;line-height:28px">فتح شات العميل (الكشف كرسالة)</a>
-  <button class="btn" id="skoSh" style="width:100%;margin-top:8px">مشاركة بطريقة تانية</button>
+  <button class="btn" id="skoSh" style="width:100%;margin-top:8px">فتح شات العميل والصق الصورة</button>
   <button class="btn" id="skoNo" style="width:100%;margin-top:8px">مش دلوقتي</button>
 </div></div>
 <datalist id="prodL"></datalist><datalist id="custL"></datalist>
@@ -464,7 +464,7 @@ async function pdfFrom(b,title,quiet){
   const im=new Image();await new Promise(r=>{im.onload=r;im.src=url});
   const {jsPDF}=window.jspdf,m=10,w=210-2*m,h=w*im.height/im.width;
   const doc=h<=297-2*m?new jsPDF({unit:'mm',format:'a4'}):new jsPDF({unit:'mm',format:[210,h+2*m]});
-  doc.addImage(url,'PNG',m,m,w,h);doc.setProperties({title});
+  doc.addImage(url,'PNG',m,m,w,h,undefined,'FAST');doc.setProperties({title});
   return doc.output('blob');
 }
 async function printBlob(b){if(!b)return;const u=URL.createObjectURL(b);let p=document.getElementById('prt');if(!p){p=document.createElement('div');p.id='prt';document.body.appendChild(p)}p.innerHTML='';const im=new Image();im.onload=()=>{setTimeout(()=>window.print(),100)};im.src=u;p.appendChild(im)}
@@ -700,29 +700,34 @@ function openSend(head){
 const ksFn=k=>'كشف حساب-'+safe(ksName)+'-'+today()+(k==='pdf'?'.pdf':'.png');
 function openWa(u){let w=null;try{w=window.open(u,'_blank')}catch(e){}if(!w)location.href=u}
 function dlFile(fn,b){if(dl)return saveFile(fn,b,b.type);try{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return true}catch(e){return false}}
-// image -> clipboard, pdf -> download; then open the customer's chat
+async function ksBlob(k){
+  if(k==='img')return skB.img;
+  if(!skB.pdf||!(await skB.pdf))skB.pdf=skB.img.then(b=>b&&pdfFrom(b,'كشف حساب '+ksName));
+  const b=await skB.pdf;if(!b)skB.pdf=null;return b}
+// default: share sheet with the file attached (pick WhatsApp, then the customer)
 async function sendKs(k){
   const btn=$(k==='pdf'?'skoPdf':'skoImg');btn.disabled=true;
   try{
-    if(k==='img'){
-      let ok=false;
-      try{if(navigator.clipboard&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'image/png':skB.img})]);ok=true}}catch(e){}
-      const b=await skB.img;if(!b)return;
-      if(!ok){if(!await dlFile(ksFn('img'),b))return;toast('الصورة اتحفظت، ابعتها من المشبك 📎 في الشات')}
-      else toast('الكشف اتنسخ: دوس مطول في الشات واختار لصق');
-    }else{
-      if(!skB.pdf||!(await skB.pdf))skB.pdf=skB.img.then(b=>b&&pdfFrom(b,'كشف حساب '+ksName));
-      const b=await skB.pdf;if(!b){skB.pdf=null;return}
-      if(!await dlFile(ksFn('pdf'),b))return;
-      toast('الـ PDF اتنزل: دوس على المشبك 📎 ← مستند');
-    }
-    $('sko').style.display='none';openWa(skWaUrl);
+    const b=await ksBlob(k);if(!b)return;const fn=ksFn(k),mime=k==='pdf'?'application/pdf':'image/png';
+    try{const f=new File([b],fn,{type:mime});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});$('sko').style.display='none';return}}catch(e){if(e&&e.name==='AbortError')return}
+    await chatKs(k,b);
   }finally{btn.disabled=false}
 }
-async function shareKs(){const b=await skB.img;if(!b)return;const fn=ksFn('img');
-  try{const f=new File([b],fn,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'كشف حساب '+ksName});$('sko').style.display='none';return}}catch(e){if(e&&e.name==='AbortError')return}
-  if(await saveFile(fn,b,'image/png'))toast('اتحفظ الكشف')}
-$('skoSh').onclick=shareKs;
+// fallback: image -> clipboard, pdf -> download; then open the customer's chat
+async function chatKs(k,b){
+  if(k==='img'){
+    let ok=false;
+    try{if(navigator.clipboard&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'image/png':skB.img})]);ok=true}}catch(e){}
+    b=b||await skB.img;if(!b)return;
+    if(!ok){if(!await dlFile(ksFn('img'),b))return;toast('الصورة اتحفظت، ابعتها من المشبك 📎 في الشات')}
+    else toast('الكشف اتنسخ: دوس مطول في الشات واختار لصق');
+  }else{
+    if(!await dlFile(ksFn('pdf'),b))return;
+    toast('الـ PDF اتنزل: دوس على المشبك 📎 ← مستند');
+  }
+  $('sko').style.display='none';openWa(skWaUrl);
+}
+$('skoSh').onclick=()=>chatKs('img');
 $('skoImg').onclick=()=>sendKs('img');$('skoPdf').onclick=()=>sendKs('pdf');
 $('skoX').onclick=$('skoNo').onclick=()=>$('sko').style.display='none';
 $('ksSend').onclick=()=>openSend('');
