@@ -244,7 +244,7 @@ body[data-v]:not([data-v=ed]) main{padding-bottom:40px}
       <div><label for="sCur">العملة</label><input id="sCur" placeholder="ج.م"></div>
     </div>
     <label for="sFt" style="margin-top:10px">جملة في آخر كل فاتورة</label><input id="sFt" placeholder="مثال: شكراً لتعاملكم معنا">
-    <p style="font-size:13px;color:var(--mute)">إصدار التطبيق: 12 ديسمبر • 8 (الحساب السابق بيتغير مع العميل). بيتحفظ تلقائي. البيانات دي بتظهر فوق الفاتورة وفي رسالة الواتساب.</p>
+    <p style="font-size:13px;color:var(--mute)">إصدار التطبيق: 12 ديسمبر • 9 (الكشف يفتح شات العميل على طول). بيتحفظ تلقائي. البيانات دي بتظهر فوق الفاتورة وفي رسالة الواتساب.</p>
   </div>
   <div class="card"><div class="ttl"><h2>الأصناف المحفوظة وأسعارها</h2></div><p style="font-size:13px;color:var(--mute);margin-top:0">كل صنف بتضيفه بيتحفظ هنا بآخر سعر، وبيطلعلك وأنت بتكتب.</p><ul class="lines list" id="prods"></ul></div>
 </section>
@@ -268,8 +268,9 @@ body[data-v]:not([data-v=ed]) main{padding-bottom:40px}
   <p id="skoT" style="font-size:16px;color:var(--ink);font-weight:700"></p>
   <p style="margin:6px 0 8px">تبعته إزاي؟</p>
   <div class="acts" style="grid-template-columns:1fr 1fr;margin-top:0"><button class="btn fill" id="skoImg">صورة</button><button class="btn fill" id="skoPdf">PDF</button></div>
-  <p>بعد ما تدوس، اختار واتساب من قايمة المشاركة وبعدين العميل.</p>
+  <p id="skoH">بعد ما تدوس، شات العميل هيفتح في واتساب على طول.<br><b>صورة:</b> الكشف بيتنسخ، دوس مطول في خانة الكتابة واختار "لصق".<br><b>PDF:</b> الملف بيتنزل على الموبايل، دوس على المشبك 📎 واختار "مستند" وهتلاقيه أول واحد.</p>
   <a class="btn wa" id="skoWa" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;line-height:28px">فتح شات العميل (الكشف كرسالة)</a>
+  <button class="btn" id="skoSh" style="width:100%;margin-top:8px">مشاركة بطريقة تانية</button>
   <button class="btn" id="skoNo" style="width:100%;margin-top:8px">مش دلوقتي</button>
 </div></div>
 <datalist id="prodL"></datalist><datalist id="custL"></datalist>
@@ -456,9 +457,9 @@ async function makePdf(){
   if(!inv.lines.length){toast('ضيف أصناف الأول');return null}
   return pdfFrom(await drawImg(),'فاتورة '+inv.no);
 }
-async function pdfFrom(b,title){
-  toast('بيتعمل الـ PDF…');
-  try{await lib(JSPDF)}catch(e){toast('مقدرتش أحمل أداة الـ PDF، جرب تاني');return null}
+async function pdfFrom(b,title,quiet){
+  if(!quiet)toast('بيتعمل الـ PDF…');
+  try{await lib(JSPDF)}catch(e){if(!quiet)toast('مقدرتش أحمل أداة الـ PDF، جرب تاني');return null}
   const url=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
   const im=new Image();await new Promise(r=>{im.onload=r;im.src=url});
   const {jsPDF}=window.jspdf,m=10,w=210-2*m,h=w*im.height/im.width;
@@ -687,23 +688,41 @@ async function ksPdf(print){if(print){printBlob(await drawKs());return}const b=a
 $('ksPdf').onclick=()=>ksPdf(false);$('ksPr').onclick=()=>ksPdf(true);
 $('ksImg').onclick=async()=>{const b=await drawKs();lastImg=b;lastImgName='كشف حساب-'+safe(ksName)+'.png';const rd=new FileReader();rd.onload=()=>{$('ovI').src=rd.result;$('ov').style.display='block'};rd.readAsDataURL(b)};
 // send statement (image / PDF) right after a payment
-let skB={};
+let skB={},skWaUrl='';
 function openSend(head){
   const c=ksCust(),b=ksData().bal;
   $('skoT').textContent=(head?head+' ':'')+(b<0?'رصيد للعميل: ':'الرصيد المستحق دلوقتي: ')+F(Math.abs(b))+' '+cur();
-  $('skoWa').href='https://wa.me/'+waNum(c.phone)+'?text='+encodeURIComponent(ksText());
-  const img=drawKs();skB={img,pdf:null};$('sko').style.display='block';
+  skWaUrl='https://wa.me/'+waNum(c.phone);
+  $('skoWa').href=skWaUrl+'?text='+encodeURIComponent(ksText());
+  const img=drawKs();skB={img,pdf:img.then(b=>b&&pdfFrom(b,'كشف حساب '+ksName,true))};$('sko').style.display='block';
+  if(!waNum(c.phone))toast('العميل ده مالوش رقم موبايل، واتساب هيخليك تختار الشات بنفسك');
 }
+const ksFn=k=>'كشف حساب-'+safe(ksName)+'-'+today()+(k==='pdf'?'.pdf':'.png');
+function openWa(u){let w=null;try{w=window.open(u,'_blank')}catch(e){}if(!w)location.href=u}
+function dlFile(fn,b){if(dl)return saveFile(fn,b,b.type);try{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return true}catch(e){return false}}
+// image -> clipboard, pdf -> download; then open the customer's chat
 async function sendKs(k){
   const btn=$(k==='pdf'?'skoPdf':'skoImg');btn.disabled=true;
   try{
-    if(k==='pdf'&&!skB.pdf)skB.pdf=skB.img.then(b=>b&&pdfFrom(b,'كشف حساب '+ksName));
-    const b=await skB[k];if(!b){skB.pdf=null;return}
-    const fn='كشف حساب-'+safe(ksName)+'-'+today()+(k==='pdf'?'.pdf':'.png'),mime=k==='pdf'?'application/pdf':'image/png';
-    try{const f=new File([b],fn,{type:mime});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'كشف حساب '+ksName});$('sko').style.display='none';return}}catch(e){if(e&&e.name==='AbortError')return}
-    if(await saveFile(fn,b,mime))toast('اتحفظ الكشف، افتح شات العميل في واتساب وابعته')
+    if(k==='img'){
+      let ok=false;
+      try{if(navigator.clipboard&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'image/png':skB.img})]);ok=true}}catch(e){}
+      const b=await skB.img;if(!b)return;
+      if(!ok){if(!await dlFile(ksFn('img'),b))return;toast('الصورة اتحفظت، ابعتها من المشبك 📎 في الشات')}
+      else toast('الكشف اتنسخ: دوس مطول في الشات واختار لصق');
+    }else{
+      if(!skB.pdf||!(await skB.pdf))skB.pdf=skB.img.then(b=>b&&pdfFrom(b,'كشف حساب '+ksName));
+      const b=await skB.pdf;if(!b){skB.pdf=null;return}
+      if(!await dlFile(ksFn('pdf'),b))return;
+      toast('الـ PDF اتنزل: دوس على المشبك 📎 ← مستند');
+    }
+    $('sko').style.display='none';openWa(skWaUrl);
   }finally{btn.disabled=false}
 }
+async function shareKs(){const b=await skB.img;if(!b)return;const fn=ksFn('img');
+  try{const f=new File([b],fn,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'كشف حساب '+ksName});$('sko').style.display='none';return}}catch(e){if(e&&e.name==='AbortError')return}
+  if(await saveFile(fn,b,'image/png'))toast('اتحفظ الكشف')}
+$('skoSh').onclick=shareKs;
 $('skoImg').onclick=()=>sendKs('img');$('skoPdf').onclick=()=>sendKs('pdf');
 $('skoX').onclick=$('skoNo').onclick=()=>$('sko').style.display='none';
 $('ksSend').onclick=()=>openSend('');
