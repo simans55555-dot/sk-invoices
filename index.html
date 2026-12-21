@@ -101,7 +101,8 @@ body[data-v]:not([data-v=ed]) main{padding-bottom:40px}
 .tbl .ac .btn{min-height:38px;padding:4px 12px;font-size:14px}
 .tbl tr.op td{color:var(--mute);font-style:italic}
 .tbl a.lk{color:var(--blue);font-weight:700;cursor:pointer;text-decoration:underline}
-.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.seg button{flex:1 1 30%;font-size:14px;line-height:1.2;min-height:44px;border:1.5px solid var(--blue);background:var(--paper);color:var(--blue);border-radius:10px;font-weight:700;cursor:pointer;padding:6px 8px}.seg button.on{background:var(--blue);color:var(--paper)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.seg button{flex:1 1 40%;font-size:14px;line-height:1.2;min-height:44px;border:1.5px solid var(--blue);background:var(--paper);color:var(--blue);border-radius:10px;font-weight:700;cursor:pointer;padding:6px 8px}.seg button.on{background:var(--blue);color:var(--paper)}
+.rl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;padding:10px 0;border-bottom:1.5px solid var(--rule)}.rl .pn{grid-column:1/-1}.rl .x{min-height:44px;min-width:44px}@media(min-width:601px){.rl{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr) minmax(0,1.2fr) auto}.rl .pn{grid-column:auto}}
 .opb{margin-top:12px;padding:12px;border:1.5px dashed var(--blue);border-radius:12px;background:var(--blue2)}
 .rbtn{min-height:36px;padding:2px 10px;font-size:13px;border-radius:8px;border:1.5px solid var(--blue);background:var(--paper);color:var(--blue);font-weight:700;cursor:pointer;white-space:nowrap}.rbtn.del{border-color:var(--red);color:var(--red)}
 .hint{font-size:13px;color:var(--mute);margin:4px 0 10px}
@@ -211,10 +212,13 @@ body[data-v]:not([data-v=ed]) main{padding-bottom:40px}
     <div class="grid" style="margin-top:12px"><div><label for="ksF">من تاريخ</label><input id="ksF" type="date"></div><div><label for="ksT">إلى تاريخ</label><input id="ksT" type="date"></div></div>
   </div>
   <div class="card" id="pyCard"><div class="ttl"><h2 id="pyTtl">تسجيل حركة على حساب العميل</h2></div>
-    <div class="seg" id="pyK" role="tablist"><button data-k="pay" class="on">دفعة من العميل</button><button data-k="disc">إشعار خصم</button><button data-k="add">إشعار إضافة</button></div>
+    <div class="seg" id="pyK" role="tablist"><button data-k="pay" class="on">دفعة من العميل</button><button data-k="disc">إشعار خصم</button><button data-k="add">إشعار إضافة</button><button data-k="ret">↩ مرتجع بضاعة</button></div>
     <p id="pyH" class="hint">المبلغ اللي العميل دفعه بينزل من حسابه.</p>
+    <div id="pyRW" hidden><div id="pyIW"><label for="pyIv">المرتجع من أنهي فاتورة؟</label><select id="pyIv" class="sel"></select><p class="hint" style="margin-top:6px">اختار الفاتورة وهتظهرلك أصنافها. ولو المرتجع مش من فاتورة، اكتب الصنف وسعره هنا تحت.</p></div><div id="pyRL"></div>
+      <button class="btn" id="pyRA" style="width:100%;margin-top:10px">+ صنف تاني في المرتجع</button>
+      <div class="row rem" style="margin:10px 0"><span>قيمة المرتجع</span><span id="pyRT">0</span></div></div>
     <div class="grid">
-      <div><label for="pyA">المبلغ</label><input id="pyA" class="num" inputmode="decimal" placeholder="0"></div>
+      <div id="pyAW"><label for="pyA">المبلغ</label><input id="pyA" class="num" inputmode="decimal" placeholder="0"></div>
       <div><label for="pyD">التاريخ</label><input id="pyD" type="date"></div>
       <div id="pyMW"><label for="pyM">طريقة السداد</label><select id="pyM" class="sel"><option>كاش</option><option>تحويل بنكي</option><option>فودافون كاش</option><option>إنستاباي</option><option>شيك</option><option>أخرى</option></select></div>
       <div><label for="pyN" id="pyNL">ملاحظة</label><input id="pyN" placeholder="اختياري"></div>
@@ -244,7 +248,7 @@ body[data-v]:not([data-v=ed]) main{padding-bottom:40px}
       <div><label for="sCur">العملة</label><input id="sCur" placeholder="ج.م"></div>
     </div>
     <label for="sFt" style="margin-top:10px">جملة في آخر كل فاتورة</label><input id="sFt" placeholder="مثال: شكراً لتعاملكم معنا">
-    <p style="font-size:13px;color:var(--mute)">إصدار التطبيق: 12 ديسمبر • 10 (الكشف يتبعت والملف متحمل). بيتحفظ تلقائي. البيانات دي بتظهر فوق الفاتورة وفي رسالة الواتساب.</p>
+    <p style="font-size:13px;color:var(--mute)">إصدار التطبيق: 21 ديسمبر • 11 (مرتجع بالصنف والسعر). بيتحفظ تلقائي. البيانات دي بتظهر فوق الفاتورة وفي رسالة الواتساب.</p>
   </div>
   <div class="card"><div class="ttl"><h2>الأصناف المحفوظة وأسعارها</h2></div><p style="font-size:13px;color:var(--mute);margin-top:0">كل صنف بتضيفه بيتحفظ هنا بآخر سعر، وبيطلعلك وأنت بتكتب.</p><ul class="lines list" id="prods"></ul></div>
 </section>
@@ -254,12 +258,12 @@ body[data-v]:not([data-v=ed]) main{padding-bottom:40px}
 <div class="ov" id="rt"><div class="box">
   <div class="ttl"><h2>مرتجع على فاتورة رقم <span id="rtNo"></span></h2><button class="x" id="rtX" aria-label="إغلاق">×</button></div>
   <p class="hint" id="rtCu"></p>
-  <table class="tbl"><thead><tr><th>الصنف</th><th>المتاح</th><th style="width:7.5em">الكمية الراجعة</th></tr></thead><tbody id="rtR"></tbody></table>
+  <table class="tbl"><thead><tr><th>الصنف</th><th style="width:5.5em">الكمية الراجعة</th><th style="width:6.5em">سعر المرتجع</th></tr></thead><tbody id="rtR"></tbody></table>
   <div class="grid" style="margin-top:12px">
     <div><label for="rtD">تاريخ المرتجع</label><input id="rtD" type="date"></div>
     <div><label for="rtS">السبب</label><select id="rtS" class="sel"><option>بضاعة تالفة</option><option>منتهية الصلاحية</option><option>غلط في الطلب</option><option>زيادة عن حاجة العميل</option><option>عيب في الصنف</option><option>أخرى</option></select></div>
   </div>
-  <label for="rtN" style="margin-top:8px">ملاحظات</label><input id="rtN" placeholder="اختياري">
+  <label for="rtN" style="margin-top:8px">ملاحظات على المرتجع</label><input id="rtN" placeholder="اختياري">
   <div class="row rem" style="margin-top:10px"><span>قيمة المرتجع</span><span id="rtTot">0</span></div>
   <button class="btn fill" id="rtSave" style="width:100%;margin-top:8px">حفظ المرتجع</button>
 </div></div>
@@ -320,7 +324,7 @@ function ledger(name,skip,from,to){
   ins.sort((a,b)=>String(a.date).localeCompare(String(b.date))||N(a.no)-N(b.no));
   const cu=meta.customers.find(c=>c.name===name);
   let bal=cu&&cu.open!==undefined&&String(cu.open).trim()!==''?N(cu.open):(ins.length?ins[0].prev:0);const open0=bal;
-  const pays=(meta.payments||[]).filter(p=>p.customer===name).map(p=>{const k=p.kind||'pay',a=N(p.amount);return{t:'p',kind:k,id:p.id,date:p.date,d:k==='add'?a:0,c:k==='add'?0:a,method:p.method||'',note:p.note||''}});
+  const pays=(meta.payments||[]).filter(p=>p.customer===name).map(p=>{const k=p.kind||'pay',a=N(p.amount);return{t:'p',kind:k,id:p.id,date:p.date,d:k==='add'?a:0,c:k==='add'?0:a,method:p.invId?'من فاتورة رقم '+p.invNo:p.method||'',note:p.note||'',items:k==='ret'?p.items||null:null,invId:p.invId||'',why:p.invId?[p.reason,p.notes].filter(Boolean).join(' — '):p.note||''}});
   const all=[...ins,...pays].sort((a,b)=>String(a.date).localeCompare(String(b.date))||(a.t===b.t?0:a.t==='i'?-1:1));
   let opening=open0;const rows=[];
   all.forEach(x=>{bal+=x.d-x.c;if(from&&x.date<from){opening=bal;return}if(to&&x.date>to)return;rows.push(Object.assign({bal},x))});
@@ -328,7 +332,8 @@ function ledger(name,skip,from,to){
   return{opening,rows,bal};
 }
 const KN={pay:'دفعة',disc:'إشعار خصم',add:'إشعار إضافة',ret:'مرتجع'};
-function mvLabel(x){if(x.t==='i')return 'فاتورة رقم '+x.no;return KN[x.kind||'pay']+[x.method,x.note].filter(Boolean).map(v=>' — '+v).join('')}
+const itTxt=it=>it.n+' ('+F(N(it.q))+' × '+F(N(it.p))+')';
+function mvLabel(x){if(x.t==='i')return 'فاتورة رقم '+x.no;if(x.items)return [KN.ret,x.method,x.items.map(itTxt).join('، '),x.why].filter(Boolean).join(' — ');return KN[x.kind||'pay']+[x.method,x.note].filter(Boolean).map(v=>' — '+v).join('')}
 function lastRem(name,skip){return ledger(name,skip).bal}
 // prevFor: the customer whose balance is in "حساب سابق" now. Changing the customer refreshes it.
 let prevFor='';
@@ -556,22 +561,28 @@ function retWa(r){const s=meta.settings,u=' '+cur(),o=[];if(s.shop)o.push('*'+s.
   const b=ledger(r.customer).bal;o.push('رصيدكم بعد المرتجع: '+F(b)+u);if(s.phone)o.push('للتواصل: '+s.phone);
   const c=meta.customers.find(c=>c.name===r.customer);return 'https://wa.me/'+waNum(c&&c.phone||inv.phone)+'?text='+encodeURIComponent(o.join('\n'))}
 $('retL').onclick=e=>{const d=e.target.closest('[data-rd]');if(!d)return;const i=meta.payments.findIndex(p=>p.id===d.dataset.rd),old=meta.payments.splice(i,1)[0];saveMeta();render();toast('اتحذف المرتجع',()=>{meta.payments.splice(i,0,old);saveMeta();render()})};
-function rtCalc(){let t=0;document.querySelectorAll('#rtR input').forEach(inp=>{const l=inv.lines[+inp.dataset.i];let q=N(inp.value);const mx=N(inp.dataset.mx);if(q>mx){q=mx;inp.value=mx}t+=q*N(l.p)});$('rtTot').textContent=F(t)+' '+cur();return t}
-$('retB').onclick=()=>{
-  $('rtNo').textContent=inv.no;$('rtCu').textContent=(inv.customer?'العميل: '+inv.customer+' • ':'')+'اكتب الكمية اللي راجعة من كل صنف، وسيب الباقي فاضي.';
-  $('rtR').innerHTML=inv.lines.map((l,i)=>{const mx=Math.max(0,N(l.q)-retQty(inv.id,l.n));return `<tr><td><b>${esc(l.n)}</b><br><span class="d" style="color:var(--mute);font-size:13px">${esc(F(N(l.p)))} للوحدة</span></td><td class="r">${esc(F(mx))}</td><td><input class="num" data-i="${i}" data-mx="${mx}" inputmode="decimal" placeholder="0" ${mx?'':'disabled'} style="margin:0"></td></tr>`}).join('');
+function rtP(i){return N(document.querySelector('#rtR [data-rp="'+i+'"]').value)}
+function rtCalc(){let t=0;document.querySelectorAll('#rtR [data-mx]').forEach(inp=>{let q=N(inp.value);const mx=N(inp.dataset.mx);if(q>mx){q=mx;inp.value=mx}t+=q*rtP(inp.dataset.i)});$('rtTot').textContent=F(t)+' '+cur();return t}
+let rtInv=null,rtKs=false;
+$('retB').onclick=()=>openRt(inv,false);
+function rtCust(){const e=meta.index.find(e=>e.id===rtInv.id);return e&&e.customer||rtInv.customer}
+function openRt(v,ks){rtInv=v;rtKs=ks;
+  $('rtNo').textContent=rtInv.no;$('rtCu').textContent=(rtCust()?'العميل: '+rtCust()+' • ':'')+'اكتب الكمية اللي راجعة من كل صنف، وسيب الباقي فاضي. ولو سعر المرتجع غير سعر البيع عدّله.';
+  $('rtR').innerHTML=rtInv.lines.map((l,i)=>{const mx=Math.max(0,N(l.q)-retQty(rtInv.id,l.n));return `<tr><td><b>${esc(l.n)}</b><br><span class="d" style="color:var(--mute);font-size:13px">متاح ${esc(F(mx))} • البيع ${esc(F(N(l.p)))}</span></td><td><input class="num" data-i="${i}" data-mx="${mx}" inputmode="decimal" placeholder="0" aria-label="الكمية الراجعة" ${mx?'':'disabled'} style="margin:0"></td><td><input class="num" data-rp="${i}" value="${esc(N(l.p))}" inputmode="decimal" aria-label="سعر المرتجع" ${mx?'':'disabled'} style="margin:0"></td></tr>`}).join('');
   $('rtD').value=today();$('rtN').value='';$('rtS').selectedIndex=0;rtCalc();$('rt').style.display='block';
-};
+}
 $('rtR').addEventListener('input',rtCalc);
 $('rtX').onclick=()=>$('rt').style.display='none';
 $('rt').onclick=e=>{if(e.target===$('rt'))$('rt').style.display='none'};
 $('rtSave').onclick=()=>{
-  const items=[];document.querySelectorAll('#rtR input').forEach(inp=>{const q=N(inp.value);if(q>0){const l=inv.lines[+inp.dataset.i];items.push({n:l.n,q,p:N(l.p)})}});
+  const items=[];document.querySelectorAll('#rtR [data-mx]').forEach(inp=>{const q=N(inp.value);if(q>0)items.push({n:rtInv.lines[+inp.dataset.i].n,q,p:rtP(inp.dataset.i)})});
   if(!items.length){toast('اكتب كمية صنف واحد على الأقل');return}
+  const np=items.find(it=>it.p<=0);if(np){toast('اكتب سعر المرتجع لـ '+np.n);return}
   const amount=items.reduce((a,it)=>a+it.q*it.p,0),reason=$('rtS').value,notes=$('rtN').value.trim();
   const sum=items.map(it=>it.n+' × '+F(it.q)).join('، ');
-  meta.payments.push({id:'ret-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),kind:'ret',invId:inv.id,invNo:inv.no,customer:inv.customer,date:$('rtD').value||today(),amount,items,reason,notes,method:'فاتورة '+inv.no,note:sum+' — '+reason+(notes?' ('+notes+')':'')});
-  saveMeta();$('rt').style.display='none';render();renderCu();toast('اتسجل مرتجع بقيمة '+F(amount)+' '+cur()+' ونزل من حساب العميل');
+  meta.payments.push({id:'ret-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),kind:'ret',invId:rtInv.id,invNo:rtInv.no,customer:rtCust(),date:$('rtD').value||today(),amount,items,reason,notes,method:'فاتورة '+rtInv.no,note:sum+' — '+reason+(notes?' ('+notes+')':'')});
+  saveMeta();$('rt').style.display='none';render();renderCu();const msg='اتسجل مرتجع بقيمة '+F(amount)+' '+cur();toast(msg+' ونزل من حساب العميل');
+  if(rtKs){pyReset();$('ksT').value='';renderKs();openSend(msg+' من فاتورة رقم '+rtInv.no+'.')}
 };
 // customers report
 function repData(){const L=meta.customers.map(c=>{const l=ledger(c.name);const last=l.rows.length?l.rows[l.rows.length-1].date:'';return{c,bal:l.bal,last}});
@@ -620,28 +631,49 @@ function renderKs(){
   $('ksB').textContent=F(Math.abs(L.bal))+u;$('ksL').textContent=L.bal<0?'رصيد للعميل':'الرصيد المستحق';
   const op=`<tr class="op"><td>${esc($('ksF').value||'')}</td><td>رصيد سابق</td><td class="r"></td><td class="r"></td><td class="r">${esc(F(L.opening))}</td><td class="ac">${$('ksF').value?'':'<button class="rbtn" data-op="1">تعديل</button>'}</td></tr>`;
   const cu0=ksCust();if(document.activeElement!==$('ksOp'))$('ksOp').value=cu0.open!==undefined&&String(cu0.open).trim()!==''?cu0.open:'';
-  $('ksR').innerHTML=(L.opening||$('ksF').value?op:'')+(L.rows.length?L.rows.map(x=>`<tr><td style="white-space:nowrap">${esc(x.date)}</td><td>${x.t==='i'?`<a class="lk" data-oi="${esc(x.id)}">فاتورة رقم ${esc(x.no)}</a>`:esc(mvLabel(x))}</td><td class="r">${x.d?esc(F(x.d)):''}</td><td class="r">${x.c?esc(F(x.c)):''}</td><td class="r ${x.bal>0?'due':''}">${esc(F(x.bal))}</td><td class="ac">${x.t==='p'?(x.kind==='ret'?'':`<button class="rbtn" data-pe="${esc(x.id)}">تعديل</button> `)+`<button class="rbtn del" data-pd="${esc(x.id)}">حذف</button>`:''}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">مفيش حركات للعميل ده في الفترة دي</td></tr>');
+  $('ksR').innerHTML=(L.opening||$('ksF').value?op:'')+(L.rows.length?L.rows.map(x=>`<tr><td style="white-space:nowrap">${esc(x.date)}</td><td>${x.t==='i'?`<a class="lk" data-oi="${esc(x.id)}">فاتورة رقم ${esc(x.no)}</a>`:esc(mvLabel(x))}</td><td class="r">${x.d?esc(F(x.d)):''}</td><td class="r">${x.c?esc(F(x.c)):''}</td><td class="r ${x.bal>0?'due':''}">${esc(F(x.bal))}</td><td class="ac">${x.t==='p'?(x.invId?'':`<button class="rbtn" data-pe="${esc(x.id)}">تعديل</button> `)+`<button class="rbtn del" data-pd="${esc(x.id)}">حذف</button>`:''}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">مفيش حركات للعميل ده في الفترة دي</td></tr>');
   $('ksWa').href='https://wa.me/'+waNum(c.phone)+'?text='+encodeURIComponent(ksText());
 }
 ['ksF','ksT'].forEach(k=>$(k).addEventListener('change',renderKs));
 $('ksBack').onclick=()=>show('cu');
 let pyKind='pay';
-const KH={pay:['المبلغ اللي العميل دفعه بينزل من حسابه.','ملاحظة','اختياري','سجل الدفعة'],disc:['إشعار خصم بينزل المبلغ من حساب العميل (مرتجع، خصم، تسوية…).','سبب الإشعار','مثال: مرتجع بضاعة تالفة','سجل إشعار الخصم'],add:['إشعار إضافة بيزود المبلغ على حساب العميل.','سبب الإشعار','مثال: مصاريف نقل','سجل إشعار الإضافة']};
-function setKind(k){pyKind=k;document.querySelectorAll('#pyK button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));const h=KH[k];$('pyH').textContent=h[0];$('pyNL').textContent=h[1];$('pyN').placeholder=h[2];$('pyB').textContent=h[3];$('pyMW').hidden=k!=='pay'}
+const KH={pay:['المبلغ اللي العميل دفعه بينزل من حسابه.','ملاحظة','اختياري','سجل الدفعة'],disc:['إشعار خصم بينزل المبلغ من حساب العميل (خصم، تسوية…).','سبب الإشعار','مثال: خصم كمية','سجل إشعار الخصم'],add:['إشعار إضافة بيزود المبلغ على حساب العميل.','سبب الإشعار','مثال: مصاريف نقل','سجل إشعار الإضافة'],ret:['اكتب الصنف اللي رجع وكميته وسعر المرتجع، والقيمة بتنزل من حساب العميل.','ملاحظات على المرتجع','اختياري','سجل المرتجع']};
+function setKind(k){pyKind=k;document.querySelectorAll('#pyK button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));const h=KH[k];$('pyH').textContent=h[0];$('pyNL').textContent=h[1];$('pyN').placeholder=h[2];$('pyB').textContent=h[3];$('pyMW').hidden=k!=='pay';$('pyAW').hidden=k==='ret';$('pyRW').hidden=k!=='ret';$('pyIW').hidden=!!pyEdit;if(k==='ret')pyInvs();if(k==='ret'&&!$('pyRL').children.length)rlAdd()}
+// invoices of this customer; picking one opens the invoice return dialog
+function pyInvs(){const L=meta.index.filter(e=>e.customer===ksName).sort((a,b)=>String(b.date).localeCompare(String(a.date))||N(b.no)-N(a.no));
+  $('pyIv').innerHTML='<option value="">'+(L.length?'— اختار الفاتورة ('+L.length+') —':'العميل ده مالوش فواتير محفوظة')+'</option>'+L.map(e=>`<option value="${esc(e.id)}">فاتورة رقم ${esc(e.no)} — ${esc(e.date)} — ${esc(F(N(e.tot!==undefined?e.tot:e.grand)))} ${esc(cur())}</option>`).join('')}
+$('pyIv').onchange=async()=>{const id=$('pyIv').value;$('pyIv').value='';if(!id)return;const v=await getInv(id);if(v)openRt(v,true)};
+// return lines typed by hand: item, quantity, return price
+function rlAdd(it){const d=document.createElement('div');d.className='rl';d.innerHTML='<div class="pn"><label>الصنف الراجع</label><input data-f="n" list="prodL" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="اكتب اسم الصنف" aria-label="الصنف الراجع"></div><div><label>الكمية</label><input data-f="q" class="num" inputmode="decimal" placeholder="1" aria-label="الكمية الراجعة"></div><div><label>سعر المرتجع للوحدة</label><input data-f="p" class="num" inputmode="decimal" placeholder="0" aria-label="سعر المرتجع للوحدة"></div><button class="x" data-rx aria-label="شيل الصنف">×</button>';
+  if(it)['n','q','p'].forEach(k=>rlF(d,k).value=it[k]);$('pyRL').appendChild(d);rlCalc();return d}
+function rlF(d,k){return d.querySelector('[data-f="'+k+'"]')}
+function rlRead(){return[...$('pyRL').children].map(d=>({d,n:rlF(d,'n').value.trim(),q:rlF(d,'q').value.trim(),p:rlF(d,'p').value.trim()}))}
+function rlCalc(){$('pyRT').textContent=F(rlRead().reduce((a,l)=>a+N(l.q||1)*N(l.p),0))+' '+cur()}
+// suggested price: what this customer last paid for the item, else the saved product price
+function lastPrice(n){const ids=meta.index.filter(e=>e.customer===ksName).sort((a,b)=>String(b.date).localeCompare(String(a.date))||N(b.no)-N(a.no));
+  for(const e of ids){const l=invs[e.id]&&invs[e.id].lines.find(l=>l.n===n);if(l)return l.p}const p=meta.products.find(p=>p.name===n);return p?p.price:''}
+$('pyRL').addEventListener('input',rlCalc);
+$('pyRL').addEventListener('change',e=>{if(e.target.dataset.f!=='n')return;const p=rlF(e.target.closest('.rl'),'p');if(!p.value){p.value=lastPrice(e.target.value.trim());rlCalc()}});
+$('pyRL').addEventListener('click',e=>{if(!e.target.closest('[data-rx]'))return;e.target.closest('.rl').remove();if(!$('pyRL').children.length)rlAdd();rlCalc()});
+$('pyRA').onclick=()=>rlF(rlAdd(),'n').focus();
+function rlItems(){const L=rlRead().filter(l=>l.n||l.q||l.p),bad=(l,k,m)=>{rlF(l.d,k).focus();toast(m);return null};
+  if(!L.length)return bad(rlRead()[0],'n','اكتب الصنف اللي رجع');
+  for(const l of L){if(!l.n)return bad(l,'n','اكتب اسم الصنف');if(l.q&&N(l.q)<=0)return bad(l,'q','اكتب الكمية صح');if(N(l.p)<=0)return bad(l,'p','اكتب سعر المرتجع لـ '+l.n)}
+  return L.map(l=>({n:l.n,q:N(l.q||1),p:N(l.p)}))}
 $('pyK').onclick=e=>{const b=e.target.closest('[data-k]');if(b)setKind(b.dataset.k)};
 let pyEdit=null;
-function pyReset(){pyEdit=null;$('pyA').value='';$('pyN').value='';$('pyD').value=today();$('pyC').hidden=true;$('pyTtl').textContent='تسجيل حركة على حساب العميل';$('pyCard').style.outline='';setKind(pyKind)}
-$('pyB').onclick=()=>{const a=N($('pyA').value);if(!a){$('pyA').focus();return}
-  const why=$('pyN').value.trim();if(pyKind!=='pay'&&!why){$('pyN').focus();toast('اكتب سبب الإشعار');return}
-  const o={kind:pyKind,customer:ksName,date:$('pyD').value||today(),amount:a,method:pyKind==='pay'?$('pyM').value:'',note:why};
-  if(pyEdit){const i=meta.payments.findIndex(p=>p.id===pyEdit);if(i>=0){const old=meta.payments[i];meta.payments[i]=Object.assign({},old,o);saveMeta();pyReset();renderKs();renderCu();toast('اتعدلت الحركة',()=>{meta.payments[i]=old;saveMeta();renderKs();renderCu()});return}}
+function pyReset(){pyEdit=null;$('pyRL').innerHTML='';$('pyA').value='';$('pyN').value='';$('pyD').value=today();$('pyC').hidden=true;$('pyTtl').textContent='تسجيل حركة على حساب العميل';$('pyCard').style.outline='';setKind(pyKind)}
+$('pyB').onclick=()=>{const isR=pyKind==='ret',items=isR?rlItems():null;if(isR&&!items)return;const a=isR?items.reduce((t,it)=>t+it.q*it.p,0):N($('pyA').value);if(!a){$('pyA').focus();return}
+  const why=$('pyN').value.trim();if(!isR&&pyKind!=='pay'&&!why){$('pyN').focus();toast('اكتب سبب الإشعار');return}
+  const o={kind:pyKind,customer:ksName,date:$('pyD').value||today(),amount:a,method:pyKind==='pay'?$('pyM').value:'',note:why};if(isR)o.items=items;
+  if(pyEdit){const i=meta.payments.findIndex(p=>p.id===pyEdit);if(i>=0){const old=meta.payments[i];meta.payments[i]=Object.assign({id:old.id},o);saveMeta();pyReset();renderKs();renderCu();toast('اتعدلت الحركة',()=>{meta.payments[i]=old;saveMeta();renderKs();renderCu()});return}}
   meta.payments.push(Object.assign({id:'pay-'+Date.now()+'-'+Math.random().toString(36).slice(2,7)},o));
   pyReset();saveMeta();renderKs();renderCu();toast('اتسجل '+KN[pyKind]+' بمبلغ '+F(a)+' '+cur());
   if($('ksT').value&&$('ksT').value<o.date){$('ksT').value='';renderKs()}
   openSend('اتسجل '+KN[o.kind]+' بمبلغ '+F(a)+' '+cur()+'.')};
 $('pyC').onclick=pyReset;
-function pyLoad(id){const p=meta.payments.find(p=>p.id===id);if(!p)return;pyEdit=id;setKind(p.kind||'pay');$('pyA').value=p.amount;$('pyD').value=p.date;$('pyN').value=p.note||'';if((p.kind||'pay')==='pay'&&p.method)$('pyM').value=p.method;
-  $('pyB').textContent='حفظ التعديل';$('pyC').hidden=false;$('pyTtl').textContent='تعديل '+KN[p.kind||'pay'];$('pyCard').style.outline='3px solid var(--blue)';$('pyCard').scrollIntoView({behavior:'smooth',block:'start'});$('pyA').focus()}
+function pyLoad(id){const p=meta.payments.find(p=>p.id===id);if(!p)return;pyEdit=id;$('pyRL').innerHTML='';(p.items||[]).forEach(rlAdd);setKind(p.kind||'pay');$('pyA').value=p.amount;$('pyD').value=p.date;$('pyN').value=p.note||'';if((p.kind||'pay')==='pay'&&p.method)$('pyM').value=p.method;
+  $('pyB').textContent='حفظ التعديل';$('pyC').hidden=false;$('pyTtl').textContent='تعديل '+KN[p.kind||'pay'];$('pyCard').style.outline='3px solid var(--blue)';$('pyCard').scrollIntoView({behavior:'smooth',block:'start'});if(p.kind!=='ret')$('pyA').focus()}
 $('ksOpB').onclick=()=>{const v=$('ksOp').value.trim();let c=meta.customers.find(c=>c.name===ksName);if(!c){c={name:ksName};meta.customers.push(c)}const old=c.open;c.open=v;saveMeta();lists();renderKs();renderCu();toast('اتحفظ الرصيد السابق: '+F(N(v))+' '+cur(),()=>{c.open=old;saveMeta();lists();renderKs()})};
 $('ksR').onclick=async e=>{
   const pe=e.target.closest('[data-pe]');if(pe){pyLoad(pe.dataset.pe);return}
@@ -665,7 +697,7 @@ function ksText(){
 async function drawKs(){
   try{await Promise.race([Promise.all(['700 30px Cairo','400 26px Cairo','900 52px Cairo'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,3000))])}catch(e){}
   const s=meta.settings,c=ksCust(),L=ksData(),u=' '+cur(),W=1080,P=56,rh=64,hasOp=!!(L.opening||$('ksF').value);
-  const subOf=r=>r.t==='i'?'':[r.method,r.note].filter(Boolean).join(' — ');const nSub=L.rows.filter(r=>subOf(r)).length;
+  const subOf=r=>r.t==='i'?[]:r.items?[...r.items.map(itTxt),[r.method,r.why].filter(Boolean).join(' — ')].filter(Boolean):[[r.method,r.note].filter(Boolean).join(' — ')].filter(Boolean);const nSub=L.rows.reduce((a,r)=>a+subOf(r).length,0);
   const n=L.rows.length+(hasOp?1:0);const H=330+42+80+n*rh+nSub*30+220+(s.foot?60:0);
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
   const {T,fit,B,R,I,M,RL}=paintHead(x,W,H,P,s,'كشف حساب',$('ksF').value||$('ksT').value?(($('ksF').value||'…')+' ← '+($('ksT').value||today())):'حتى '+today());
@@ -675,7 +707,7 @@ async function drawKs(){
   const cD=W-P-20,cB=W-P-210,cDe=440,cCr=270,cBa=P+20;
   [['التاريخ',cD,'right'],['البيان',cB,'right'],['عليه',cDe,'center'],['له',cCr,'center'],['الرصيد',cBa,'left']].forEach(([t,px,al])=>T(t,px,y,'700 25px Cairo','#fff',al));
   y+=19;
-  const line=(dt,desc,d,cc,b,i,sub)=>{const h=rh+(sub?30:0);if(i%2){x.fillStyle='#f3f6fd';x.fillRect(P,y,W-2*P,h)}const yy=y+42;if(sub)T(fit(sub,cB-cDe-70,'400 22px Cairo'),cB,yy+32,'400 22px Cairo',M);x.save();x.direction='ltr';T(dt,cD,yy,'400 24px Cairo',M,'right');x.restore();T(fit(desc,cB-cDe-90,'700 26px Cairo'),cB,yy,'700 26px Cairo',I);T(d,cDe,yy,'400 26px Cairo',I,'center');T(cc,cCr,yy,'400 26px Cairo','#17703f','center');T(b,cBa,yy,'700 26px Cairo',N(b)>0?R:I,'left');y+=h;x.fillStyle=RL;x.fillRect(P,y-2,W-2*P,2)};
+  const line=(dt,desc,d,cc,b,i,sub=[])=>{const h=rh+sub.length*30;if(i%2){x.fillStyle='#f3f6fd';x.fillRect(P,y,W-2*P,h)}const yy=y+42;sub.forEach((t,k)=>T(fit(t,cB-P-20,'400 22px Cairo'),cB,yy+32+k*30,'400 22px Cairo',M));x.save();x.direction='ltr';T(dt,cD,yy,'400 24px Cairo',M,'right');x.restore();T(fit(desc,cB-cDe-90,'700 26px Cairo'),cB,yy,'700 26px Cairo',I);T(d,cDe,yy,'400 26px Cairo',I,'center');T(cc,cCr,yy,'400 26px Cairo','#17703f','center');T(b,cBa,yy,'700 26px Cairo',N(b)>0?R:I,'left');y+=h;x.fillStyle=RL;x.fillRect(P,y-2,W-2*P,2)};
   let i=0;if(hasOp)line($('ksF').value||'','رصيد سابق','','',F(L.opening),i++);
   L.rows.forEach(r=>line(r.date,r.t==='i'?'فاتورة رقم '+r.no:KN[r.kind||'pay'],r.d?F(r.d):'',r.c?F(r.c):'',F(r.bal),i++,subOf(r)));
   y+=70;x.strokeStyle=R;x.lineWidth=4;x.strokeRect(P,y-50,W-2*P,82);T(L.bal<0?'رصيد للعميل':'الرصيد المستحق',W-P-20,y+3,'900 38px Cairo',R);T(F(Math.abs(L.bal))+u,P+20,y+3,'900 40px Cairo',R,'left');
@@ -742,10 +774,10 @@ $('lst').onclick=async e=>{
   if(d){const id=d.dataset.dl,k=meta.index.findIndex(x=>x.id===id),old=meta.index[k];meta.index.splice(k,1);saveMeta();renderList();toast('اتحذفت الفاتورة',()=>{meta.index.splice(k,0,old);saveMeta();renderList()});return}
   const li=e.target.closest('li[data-id]');if(li)openInv(li.dataset.id);
 };
+async function getInv(id){let v=invs[id];if(!v&&db){try{v=await dGet(id)}catch(er){}}if(!v){toast('مش لاقي الفاتورة دي');return null}invs[id]=v;return v}
 async function openInv(id){
-  let v=invs[id];if(!v&&db){try{v=await dGet(id)}catch(er){}}
-  if(!v){toast('مش لاقي الفاتورة دي');return}
-  inv=JSON.parse(JSON.stringify(v));invs[id]=v;fillForm();show('ed');
+  const v=await getInv(id);if(!v)return;
+  inv=JSON.parse(JSON.stringify(v));fillForm();show('ed');
 }
 // settings
 const sMap={sShop:'shop',sPh:'phone',sAd:'addr',sCur:'cur',sFt:'foot',sLg:'logo'};
